@@ -6,3 +6,17 @@ They are functional duplicates.  Python developed first, but run time was
 
 Robert Grumbine
 24 April 2018
+
+Standalone CICE edge finder (C++11 and NetCDF C)
+  c++ -std=c++11 -O2 find_edge_cice.C -lnetcdf -o find_edge_cice
+  ./find_edge_cice skip_hr forecast.nc 0.40 model.def
+
+Supply the seven whitespace-separated fields from concentration/generic.C,
+for example "1440 1080 TLAT TLON tarea aice_h hi_h". The three grids used
+are latitude, longitude and concentration, in (ny,nx) order with optional
+leading singleton dimensions. Use unpacked concentrations in threshold
+units. Area and thickness names are parsed for compatibility. As in the old
+CICE overload, the skip file must exist but is not used to mask points.
+Output is longitude (-180 to 180) and latitude at each crossing.
+Set CICE_MODEL_DEF to the definition path in the Python forecast driver.
+Without that variable the driver still calls the legacy three-argument tool.

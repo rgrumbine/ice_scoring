@@ -1,5 +1,24 @@
 import os
 import datetime
+import subprocess
+import tempfile
+
+
+def _cice_edge(exdir, fixdir, fcstin, fname):
+    args = [os.path.join(exdir, "find_edge_cice"), os.path.join(fixdir, "skip_hr"),
+            fcstin, "0.40"]
+    if os.getenv("CICE_MODEL_DEF"):
+        args.append(os.environ["CICE_MODEL_DEF"])
+    with tempfile.NamedTemporaryFile(dir=os.path.dirname(fname), delete=False) as out:
+        try:
+            result = subprocess.run(args, stdout=out)
+            if result.returncode == 0:
+                os.replace(out.name, fname)
+            return result.returncode
+        finally:
+            if os.path.exists(out.name):
+                os.unlink(out.name)
+
 
 #-----------------------------------------------------------
 '''
@@ -37,9 +56,7 @@ class ufs_gdas(verf_files.gridded):
         if (type(fcstin) == int):
           print("verf_files.py fcst_edge Could not find forecast for ",hr, fcstdir)
           return 1
-        cmd = exdir + 'find_edge_cice '+fixdir+'skip_hr ' + fcstin + ' 0.40 > ' + fname
-
-        x = os.system(cmd)
+        x = _cice_edge(exdir, fixdir, fcstin, fname)
         if (x != 0): retcode += x
       return retcode
 
@@ -70,9 +87,7 @@ class ufs_gfs(verf_files.gridded):
         if (type(fcstin) == int):
           print("verf_files.py fcst_edge Could not find forecast for ",hr, fcstdir)
           return 1
-        cmd = exdir + 'find_edge_cice '+fixdir+'skip_hr ' + fcstin + ' 0.40 > ' + fname
-
-        x = os.system(cmd)
+        x = _cice_edge(exdir, fixdir, fcstin, fname)
         if (x != 0): retcode += x
       return retcode
 
@@ -103,9 +118,7 @@ class hr3b(verf_files.gridded):
         if (type(fcstin) == int):
           print("verf_files.py fcst_edge Could not find forecast for ",hr, fcstdir)
           return 1
-        cmd = exdir + 'find_edge_cice '+fixdir+'skip_hr ' + fcstin + ' 0.40 > ' + fname
-
-        x = os.system(cmd)
+        x = _cice_edge(exdir, fixdir, fcstin, fname)
         if (x != 0): retcode += x
       return retcode
 
@@ -136,9 +149,7 @@ class rtofs(verf_files.gridded):
         if (type(fcstin) == int):
           print("verf_files.py fcst_edge Could not find forecast for ",hr, fcstdir)
           return 1
-        cmd = exdir + 'find_edge_cice '+fixdir+'skip_hr ' + fcstin + ' 0.40 > ' + fname
-
-        x = os.system(cmd)
+        x = _cice_edge(exdir, fixdir, fcstin, fname)
         if (x != 0): retcode += x
       return retcode
 
